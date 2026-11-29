@@ -91,14 +91,15 @@ RUN_DB_TESTS=true npm run test:e2e
 
 ## الهيكل
 
-- `app/`: الصفحات وRoute Handlers.
-- `components/`: واجهة المتجر وstate للسلة والمفضلة.
-- `lib/catalog.mjs`: بيانات Preview وحساب إجمالي السلة.
-- `lib/db.mjs`: موديلات Sequelize والاتصال.
-- `lib/auth.mjs`: جلسات المستخدم.
-- `lib/validation.mjs`: Zod validation.
-- `scripts/`: connection check وinitial migration وseed.
-- `tests/`: unit/browser tests.
+- `app/`: صفحات Next.js App Router (Server Components افتراضيًا) وRoute Handlers مقسمة حسب الميزة (`app/api/health`, `products`, `auth/*`, `orders`, `contact`).
+- `components/`: مكونات UI مقسمة حسب المجال (`layout/`, `home/`, `catalog/`, `shop/`, `cart/`, `wishlist/`, `checkout/`, `account/`, `contact/`, `ui/`, `providers/`).
+- `hooks/`: منطق الحالة والتفاعلات في الواجهة (`useStore.ts`, `useSubmitLock.ts`, `hooks/store/`, `hooks/shop/`, `hooks/cart/`, `hooks/checkout/`, `hooks/account/`, `hooks/contact/`).
+- `services/`: طبقة الاتصال بالـ API وإدارة منع تكرار الطلبات (`requestDedup.ts`, `apiClient.ts`, `services/{feature}/*.api.ts`).
+- `helpers/`: الأنواع ومخططات Zod والثوابت والدوال النقية ونظام التنبيهات (`alerts.ts`, `helpers/{feature}/*.schema.ts`).
+- `types/`: الأنواع المشتركة على مستوى المشروع (`types/domain.ts`).
+- `server/`: الطبقات الخلفية المنظمة (`models/` نماذج Sequelize نقية، `services/` منطق الأعمال، `middleware/` الحماية ومعالجة الأخطاء، `utils/` أدوات الجلسة والاستجابة).
+- `scripts/`: سكربتات TypeScript لفحص الاتصال والتهيئة وإضافة البيانات الأولية.
+- `tests/`: اختبارات الوحدة (`tests/core.test.ts`) واختبارات المتصفح (`tests/*.spec.mjs`).
 - `public/`: رسومات SVG أصلية.
 
 لا يحتوي ZIP على بيانات الدخول أو `.env` أو `node_modules` أو build cache. بياناتك محفوظة منفصلة ولا تُضمّن في التسليم. املأ `.env` محليًا عند التشغيل.

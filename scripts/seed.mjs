@@ -1,2 +1,0 @@
-import {getDb} from '../lib/db.mjs';import {products} from '../lib/catalog.mjs';
-const db=getDb();try{await db.sequelize.authenticate();await db.sequelize.transaction(async transaction=>{for(const p of products)await db.Product.findOrCreate({where:{slug:p.slug},defaults:p,transaction});});console.log('Sample catalog added. Existing records were not overwritten.');}catch{console.error('Seed failed. Check database settings and run the initial migration first.');process.exitCode=1;}finally{await db.sequelize.close();}

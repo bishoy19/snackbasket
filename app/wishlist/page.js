@@ -1,3 +1,0 @@
-'use client';
-import Link from 'next/link';import {ProductGrid,useStore} from '../../components/store';
-export default function Wishlist(){const s=useStore(),list=s.products.filter(p=>s.wishlist.includes(p.id));return <section className="section"><div className="page-intro"><div className="eyebrow">FOR ANOTHER HAPPY MOMENT</div><h1>Your little favorites.</h1><p>Saved on this device. Ready when you are.</p></div>{list.length?<ProductGrid products={list}/>:<div className="empty"><span className="empty-icon">♡</span><h2>Save something lovely.</h2><p>Tap the heart on a snack to keep it here.</p><Link className="button" href="/shop">Find a favorite ↗</Link></div>}</section>;}
