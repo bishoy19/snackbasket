@@ -1,0 +1,1 @@
+'use client';export default function ErrorPage({reset}){return <section className="section empty"><h1>A little hiccup.</h1><p>We couldn't load this page. Your saved basket stays on this device.</p><button className="button" onClick={reset}>Try again</button></section>;}

@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {products,calculateTotals} from '../lib/catalog.mjs';import {checkoutSchema,registerSchema,contactSchema} from '../lib/validation.mjs';
+test('catalog unique ids and prices',()=>{assert.equal(new Set(products.map(p=>p.id)).size,products.length);assert.equal(new Set(products.map(p=>p.slug)).size,products.length);for(const p of products)assert.ok(Number.isInteger(p.priceCents)&&p.stock>0);});
+test('integer totals with shipping',()=>assert.deepEqual(calculateTotals([{priceCents:1299,quantity:2}]),{subtotalCents:2598,shippingCents:499,totalCents:3097}));
+test('free shipping threshold',()=>assert.equal(calculateTotals([{priceCents:1500,quantity:3}]).shippingCents,0));
+const order={items:[{productId:1,quantity:1}],address:{name:'Test User',line1:'123 Demo Street',city:'Demo City',postalCode:'12345',country:'Egypt',phone:'0000000000'},idempotencyKey:'d1eb3177-5b8b-4ea2-b640-26beee1ae12a'};
+test('valid checkout',()=>assert.ok(checkoutSchema.safeParse(order).success));
+test('reject invalid quantities',()=>{for(const q of [-1,0,21,1.5])assert.equal(checkoutSchema.safeParse({...order,items:[{productId:1,quantity:q}]}).success,false);});
+test('reject duplicate products',()=>assert.equal(checkoutSchema.safeParse({...order,items:[{productId:1,quantity:1},{productId:1,quantity:2}]}).success,false));
+test('reject invalid address and idempotency',()=>{assert.equal(checkoutSchema.safeParse({...order,idempotencyKey:''}).success,false);assert.equal(checkoutSchema.safeParse({...order,address:{}}).success,false);});
+test('registration checks',()=>{assert.ok(registerSchema.safeParse({name:'Test User',email:'demo@example.com',password:'long-test-password'}).success);assert.equal(registerSchema.safeParse({name:'T',email:'invalid',password:'short'}).success,false);});
+test('contact validation',()=>assert.equal(contactSchema.safeParse({name:'Test User',email:'demo@example.com',message:'hi'}).success,false));

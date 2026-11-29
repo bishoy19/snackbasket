@@ -1,0 +1,15 @@
+import {test,expect} from '@playwright/test';import crypto from 'node:crypto';
+test('database account, transactional order, idempotency and logout',async({page,request})=>{
+ test.skip(process.env.RUN_DB_TESTS!=='true','Set RUN_DB_TESTS=true against a dedicated test schema. Creates fictional test data.');
+ const email=`test-${crypto.randomUUID()}@example.invalid`;const password=crypto.randomBytes(20).toString('hex');
+ await page.goto('/account');await page.getByRole('button',{name:'New around here? Create an account'}).click();await page.getByLabel('Your name').fill('Project Test User');await page.getByLabel('Email address').fill(email);await page.locator('input[name=password]').fill(password);await page.getByRole('button',{name:'Create account ↗',exact:true}).click();await expect(page.getByRole('heading',{name:'Hello, Project Test User.'})).toBeVisible();
+ const key=crypto.randomUUID(),body={items:[{productId:2,quantity:1}],address:{name:'Fictional Test User',line1:'123 Test Only Street',city:'Test City',postalCode:'12345',country:'Testland',phone:'0000000000'},idempotencyKey:key};
+ const res=await page.request.post('/api/orders',{headers:{Origin:'http://127.0.0.1:3000'},data:body});expect(res.status(),await res.text()).toBe(201);const one=await res.json();expect(one.order.totalCents).toBe(1398);
+ const repeat=await page.request.post('/api/orders',{headers:{Origin:'http://127.0.0.1:3000'},data:body});expect(repeat.status()).toBe(201);expect((await repeat.json()).order.id).toBe(one.order.id);
+ const invalid=await page.request.post('/api/orders',{headers:{Origin:'http://127.0.0.1:3000'},data:{...body,items:[{productId:1,quantity:-1}],idempotencyKey:crypto.randomUUID()}});expect(invalid.status()).toBe(400);
+ await page.reload();await expect(page.locator('.order-card')).toHaveCount(1);await expect(page.locator('.order-card')).toContainText('Mango Sunshine');await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('heading',{name:'Welcome back.'})).toBeVisible();
+ const denied=await page.request.get('/api/orders');expect(denied.status()).toBe(401);
+ const login=await page.request.post('/api/auth/login',{headers:{Origin:'http://127.0.0.1:3000'},data:{email,password}});expect(login.status()).toBe(200);
+ const contact=await page.request.post('/api/contact',{headers:{Origin:'http://127.0.0.1:3000'},data:{name:'Project Test User',email,message:'Automated test message. No real inquiry.'}});expect(contact.status()).toBe(201);
+});
+test('capture desktop and mobile',async({page})=>{await page.setViewportSize({width:1440,height:1000});await page.goto('/');await expect(page.getByRole('heading',{name:/A little good/})).toBeVisible();await expect(page.locator('.mode-bar')).not.toContainText('Loading catalog');await page.screenshot({path:'/downloads/snackbasket-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/downloads/snackbasket-mobile.png',fullPage:true});await page.goto('/shop');await page.screenshot({path:'/downloads/snackbasket-shop-mobile.png',fullPage:true});});

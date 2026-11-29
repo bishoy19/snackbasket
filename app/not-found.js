@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function NotFound(){return <section className="section empty"><div className="eyebrow">A LITTLE OFF THE BEATEN PATH</div><h1>Nothing here<br/>but crumbs.</h1><p>That page isn't in our basket.</p><Link href="/shop" className="button">Back to the good stuff ↗</Link></section>;}
